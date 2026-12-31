@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050712">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="2027 的第一束光，我想先给你。一封会发光的新年情书，请亲手拆开。">
+  <meta property="og:title" content="第一束光 · 2027">
+  <meta property="og:description" content="2027 的第一束光，我想先给你。">
+  <meta property="og:type" content="website">
+  <title>第一束光 · 2027</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070a18'/%3E%3Cpath d='M32 10c2 13.6 8.4 20 22 22-13.6 2-20 8.4-22 22-2-13.6-8.4-20-22-22 13.6-2 20-8.4 22-22Z' fill='%23ffd2a1'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===== SVG 图标库 ===== -->
+  <svg class="svg-defs" aria-hidden="true" focusable="false" width="0" height="0">
+    <symbol id="i-spark" viewBox="0 0 24 24">
+      <path d="M12 0c.75 7.4 4.6 11.25 12 12-7.4.75-11.25 4.6-12 12C11.25 16.6 7.4 12.75 0 12 7.4 11.25 11.25 7.4 12 0Z"/>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24">
+      <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-down" viewBox="0 0 24 24">
+      <path d="M12 4v15M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-up" viewBox="0 0 24 24">
+      <path d="M12 20V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-chev-l" viewBox="0 0 24 24">
+      <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-chev-r" viewBox="0 0 24 24">
+      <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-tap" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="2.4" fill="currentColor"/>
+      <circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".6"/>
+      <circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="1" opacity=".28"/>
+    </symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24">
+      <path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </svg>
+
+  <!-- ===== 门：只写给一个人 ===== -->
+  <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle" aria-describedby="gateLead">
+    <div class="gate-inner">
+      <span class="gate-ornament" aria-hidden="true">
+        <span class="gate-ring"></span>
+        <svg class="icon gate-star"><use href="#i-spark"/></svg>
+      </span>
+      <p class="gate-eyebrow">PRIVATE LETTER · 2027</p>
+      <p class="gate-title" id="gateTitle">这封信，只写给一个人</p>
+      <p class="gate-lead" id="gateLead">写下你的名字，和只有我们知道的暗号。</p>
+
+      <form class="gate-form" id="gateForm" novalidate autocomplete="off">
+        <div class="gate-field">
+          <label for="gateUser">你的名字</label>
+          <input id="gateUser" name="gate-user" type="text" maxlength="24" placeholder="写下你的名字"
+                 autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" required>
+        </div>
+        <div class="gate-field">
+          <label for="gatePass">我们的暗号</label>
+          <input id="gatePass" name="gate-pass" type="password" inputmode="numeric" maxlength="24" placeholder="只有你知道的数字"
+                 autocomplete="off" enterkeyhint="go" required>
+        </div>
+        <p class="gate-error" id="gateError" role="alert" aria-live="assertive"></p>
+        <button class="gate-submit" id="gateSubmit" type="submit">
+          <span>打开这封信</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+        </button>
+      </form>
+
+      <p class="gate-foot">THE FIRST LIGHT · 2027</p>
+    </div>
+  </div>
+
+  <!-- ===== 背景层 ===== -->
+  <div class="bg-cosmos" aria-hidden="true"></div>
+  <canvas id="skyCanvas" class="sky-canvas" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scroll-progress" aria-hidden="true"><span id="scrollProgressBar"></span></div>
+
+  <!-- ===== 顶部导航 ===== -->
+  <header class="site-header" id="siteHeader">
+    <a class="brand" href="#cover" aria-label="第一束光 2027，回到开头">
+      <svg class="icon brand-star"><use href="#i-spark"/></svg>
+      <span class="brand-cn">第一束光</span>
+      <span class="brand-en">2027</span>
+    </a>
+
+    <nav class="main-nav" aria-label="章节导航">
+      <a href="#prologue" data-nav="prologue">序幕</a>
+      <a href="#orbit" data-nav="orbit">星环</a>
+      <a href="#wishes" data-nav="wishes">心愿</a>
+      <a href="#fireworks" data-nav="fireworks">烟花</a>
+      <a href="#letter" data-nav="letter">来信</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false" aria-label="开启环境声音">
+        <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="sound-label">声音</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== 右侧章节轨迹 ===== -->
+  <aside class="chapter-rail" id="chapterRail" aria-label="页面章节">
+    <a href="#cover" data-rail="cover" class="is-active"><span class="rail-label">封面</span><span class="rail-dot"></span></a>
+    <a href="#prologue" data-rail="prologue"><span class="rail-label">序幕</span><span class="rail-dot"></span></a>
+    <a href="#orbit" data-rail="orbit"><span class="rail-label">我们的轨道</span><span class="rail-dot"></span></a>
+    <a href="#wishes" data-rail="wishes"><span class="rail-label">三盏灯</span><span class="rail-dot"></span></a>
+    <a href="#fireworks" data-rail="fireworks"><span class="rail-label">烟花</span><span class="rail-dot"></span></a>
+    <a href="#letter" data-rail="letter"><span class="rail-label">来信</span><span class="rail-dot"></span></a>
+  </aside>
+
+  <main id="main">
+
+    <!-- ============================================================
+         00 · 封面
+    ============================================================ -->
+    <section id="cover" class="hero" data-chapter="cover" aria-labelledby="heroTitle">
+      <div class="hero-year" aria-hidden="true">2027</div>
+      <div class="hero-ambient" aria-hidden="true">
+        <span class="amb amb-a"></span>
+        <span class="amb amb-b"></span>
+      </div>
+
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow hero-eyebrow">
+            <span class="eyebrow-line" aria-hidden="true"></span>
+            <span>NEW YEAR'S EVE · 2026 → 2027</span>
+          </p>
+
+          <h1 class="hero-title" id="heroTitle">
+            <span class="line"><span>新年的第一束光，</span></span>
+            <span class="line"><span>我想<em>先给你</em>。</span></span>
+          </h1>
+
+          <p class="hero-sub">
+            这是一封会发光的情书。<br>
+            往下走，或者，先接住它。
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" id="catchLight" href="#prologue">
+              <span>接住这束光</span>
+              <span class="btn-icon" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span>
+            </a>
+            <a class="btn-text" href="#orbit">
+              <span>先看我们的故事</span>
+              <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>
+            </a>
+          </div>
+
+          <div class="countdown" id="countdown" aria-label="新年倒计时">
+            <div class="cd-head">
+              <span class="cd-pulse" aria-hidden="true"></span>
+              <span id="countdownLabel">距离 2027 还有</span>
+            </div>
+            <div class="cd-grid" aria-hidden="true">
+              <div class="cd-cell"><span class="cd-num" data-unit="days">00</span><span class="cd-unit">天</span></div>
+              <span class="cd-colon">:</span>
+              <div class="cd-cell"><span class="cd-num" data-unit="hours">00</span><span class="cd-unit">时</span></div>
+              <span class="cd-colon">:</span>
+              <div class="cd-cell"><span class="cd-num" data-unit="minutes">00</span><span class="cd-unit">分</span></div>
+              <span class="cd-colon">:</span>
+              <div class="cd-cell"><span class="cd-num" data-unit="seconds">00</span><span class="cd-unit">秒</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="orb-scene">
+            <span class="orb-ring ring-a"></span>
+            <span class="orb-ring ring-b"></span>
+            <span class="orb-ring ring-c"></span>
+            <span class="orb-glow"></span>
+            <span class="orb-halo"></span>
+            <span class="orb"></span>
+            <span class="orb-dot od-1"></span>
+            <span class="orb-dot od-2"></span>
+            <span class="orb-dot od-3"></span>
+            <svg class="float-star fs-1 icon"><use href="#i-spark"/></svg>
+            <svg class="float-star fs-2 icon"><use href="#i-spark"/></svg>
+            <svg class="float-star fs-3 icon"><use href="#i-spark"/></svg>
+            <div class="orb-caption"><span>2026</span><i></i><span>THE FIRST LIGHT</span><i></i><span>2027</span></div>
+          </div>
+        </div>
+      </div>
+
+      <a class="hero-scroll" href="#prologue" aria-label="向下滑动，进入序幕">
+        <span>SCROLL</span>
+        <i aria-hidden="true"></i>
+      </a>
+    </section>
+
+    <!-- ============================================================
+         01 · 序幕
+    ============================================================ -->
+    <section id="prologue" class="prologue" data-chapter="prologue" aria-labelledby="prologueTitle">
+      <div class="prologue-ornament" aria-hidden="true">
+        <span class="po-ring po-1"></span>
+        <span class="po-ring po-2"></span>
+        <span class="po-core"></span>
+        <span class="po-char">光</span>
+        <svg class="po-star icon"><use href="#i-spark"/></svg>
+      </div>
+
+      <div class="container prologue-inner">
+        <div class="chapter-tag reveal">
+          <span class="tag-no">01</span>
+          <span class="tag-line" aria-hidden="true"></span>
+          <span class="tag-text">PROLOGUE · 序幕</span>
+        </div>
+
+        <h2 class="statement reveal" id="prologueTitle">
+          在遇见你之前，<br>
+          <span class="dim">新年只是日历翻了一页。</span>
+        </h2>
+
+        <div class="statement-follow">
+          <p class="reveal" style="--reveal-delay:.08s">后来，跨年这件事忽然有了具体的形状——</p>
+          <p class="gold-text reveal" style="--reveal-delay:.16s">
+            是你的名字，<br>
+            是我想陪你数到零点的每一个瞬间。
+          </p>
+        </div>
+
+        <div class="prologue-foot reveal" style="--reveal-delay:.24s">
+          <span class="pf-year">2026 — 2027</span>
+          <p>所以这一次，<br class="br-mobile">我想把新年的第一束光，先交到你手里。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         02 · 我们的轨道（记忆星环）
+    ============================================================ -->
+    <section id="orbit" class="orbit" data-chapter="orbit" aria-labelledby="orbitTitle">
+      <div class="container orbit-layout">
+
+        <div class="orbit-intro">
+          <div class="chapter-tag reveal">
+            <span class="tag-no">02</span>
+            <span class="tag-line" aria-hidden="true"></span>
+            <span class="tag-text">ACT I · 我们的轨道</span>
+          </div>
+
+          <h2 class="section-title reveal" id="orbitTitle">
+            这一年，<br>每一帧<span class="gold-text">都有你</span>。
+          </h2>
+
+          <p class="section-lead reveal" style="--reveal-delay:.08s">
+            有些日子，过着的时候不觉得特别。<br>
+            可当它们一帧一帧排在一起，才发现——<br>
+            原来我被这么多温柔包围着。
+          </p>
+
+          <div class="memory-info reveal" id="memoryInfo" style="--reveal-delay:.14s" aria-live="polite">
+            <div class="mi-top">
+              <span class="mi-no" id="miNo">01</span>
+              <span class="mi-of">/ 05</span>
+              <span class="mi-en" id="miEn">FIRST SIGHT</span>
+            </div>
+            <h3 class="mi-title" id="miTitle">初见</h3>
+            <p class="mi-text" id="miText"></p>
+          </div>
+        </div>
+
+        <div class="orbit-visual reveal" style="--reveal-delay:.1s">
+          <div class="orbit-deco" aria-hidden="true">
+            <span class="orbit-circle oc-1"></span>
+            <span class="orbit-circle oc-2"></span>
+            <span class="orbit-dot od-a"></span>
+            <span class="orbit-dot od-b"></span>
+            <svg class="orbit-star icon"><use href="#i-spark"/></svg>
+          </div>
+
+          <div class="orbit-stage" id="orbitStage" tabindex="0" role="group"
+               aria-roledescription="轮播" aria-label="我们的回忆星环。左右拖动，或使用键盘左右方向键切换。">
+            <!-- 卡片由 JS 生成 -->
+          </div>
+
+          <p class="orbit-hint" aria-hidden="true">
+            <svg class="icon drag-icon" viewBox="0 0 24 24"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            拖动星环，翻看我们的这一年
+          </p>
+        </div>
+
+        <div class="orbit-controls reveal" style="--reveal-delay:.16s">
+          <button class="round-btn" id="memPrev" type="button" aria-label="上一张回忆">
+            <svg class="icon" aria-hidden="true"><use href="#i-chev-l"/></svg>
+          </button>
+          <div class="memory-dots" id="memDots" role="group" aria-label="选择回忆"></div>
+          <button class="round-btn" id="memNext" type="button" aria-label="下一张回忆">
+            <svg class="icon" aria-hidden="true"><use href="#i-chev-r"/></svg>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============================================================
+         03 · 三盏愿望灯
+    ============================================================ -->
+    <section id="wishes" class="wishes" data-chapter="wishes" aria-labelledby="wishesTitle">
+      <div class="container wishes-layout">
+
+        <div class="wishes-head">
+          <div class="chapter-tag reveal">
+            <span class="tag-no">03</span>
+            <span class="tag-line" aria-hidden="true"></span>
+            <span class="tag-text">ACT II · 三盏灯</span>
+          </div>
+
+          <h2 class="section-title reveal" id="wishesTitle">
+            新的一年，<br>我只许<span class="gold-text">三个愿望</span>。
+          </h2>
+
+          <p class="section-lead reveal" style="--reveal-delay:.08s">
+            点一盏灯，把心愿寄给 2027。<br>
+            三盏都亮起的时候，愿望就会启程。
+          </p>
+        </div>
+
+        <div class="lantern-field reveal" id="lanternField" role="group" aria-label="三盏愿望灯">
+          <div class="lantern-sky" aria-hidden="true">
+            <span class="ls-dot d1"></span><span class="ls-dot d2"></span>
+            <span class="ls-dot d3"></span><span class="ls-dot d4"></span>
+            <span class="ls-dot d5"></span><span class="ls-dot d6"></span>
+          </div>
+          <!-- 三盏灯由 JS 生成 -->
+        </div>
+
+        <div class="wish-panel reveal" id="wishPanel" style="--reveal-delay:.12s">
+          <div class="wish-panel-inner" id="wishPanelInner">
+            <div class="wish-panel-meta">
+              <span id="wishKicker">THREE WISHES</span>
+              <span class="wish-status" id="wishStatus">等待点亮</span>
+            </div>
+            <h3 class="wish-title" id="wishTitle">选一盏灯，点亮它</h3>
+            <p class="wish-text" id="wishText">每一盏灯里，都藏着一句只写给你的新年愿望。轻触它们，让心里的话先一步升空。</p>
+          </div>
+        </div>
+
+        <p class="wishes-complete" id="wishesComplete" aria-live="polite">
+          <svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>
+          <span>三盏灯都亮了。2027，请替我们记得今晚。</span>
+        </p>
+
+      </div>
+    </section>
+
+    <!-- ============================================================
+         04 · 烟花
+    ============================================================ -->
+    <section id="fireworks" class="fireworks" data-chapter="fireworks" aria-labelledby="fwTitle">
+      <canvas id="fwCanvas" class="fw-canvas" aria-hidden="true"></canvas>
+      <div class="fw-giant" aria-hidden="true">2027</div>
+      <div class="fw-vignette" aria-hidden="true"></div>
+
+      <div class="fw-overlay">
+        <div class="fw-top">
+          <div class="chapter-tag light reveal">
+            <span class="tag-no">04</span>
+            <span class="tag-line" aria-hidden="true"></span>
+            <span class="tag-text">FINALE · 烟花</span>
+          </div>
+          <div class="fw-hint" id="fwHint" aria-hidden="true">
+            <svg class="icon"><use href="#i-tap"/></svg>
+            <span>轻触夜空 · 点亮烟花</span>
+          </div>
+        </div>
+
+        <div class="fw-copy">
+          <h2 class="fw-title reveal" id="fwTitle">
+            这一场烟花，<br><span class="gold-text">只为你</span>放。
+          </h2>
+          <p class="fw-sub reveal" style="--reveal-delay:.08s">
+            轻触夜空，或者点一下按钮。<br>
+            每一朵，都是我没说出口的喜欢。
+          </p>
+          <div class="fw-actions reveal" style="--reveal-delay:.14s">
+            <button class="btn btn-ghost" id="fwLaunch" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>
+              <span>再放一朵</span>
+            </button>
+            <div class="fw-count">
+              <span class="fw-count-num" id="fwCount">00</span>
+              <span class="fw-count-label">朵烟花，为你点亮</span>
+            </div>
+          </div>
+          <p class="fw-message" id="fwMessage" aria-live="polite">轻轻点一下夜空，让今晚亮起来。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         05 · 天亮 + 来信
+    ============================================================ -->
+    <section id="letter" class="letter" data-chapter="letter" aria-labelledby="letterTitle">
+
+      <div class="dawn" id="dawn">
+        <div class="dawn-stars" aria-hidden="true"></div>
+        <div class="dawn-sun" aria-hidden="true"></div>
+        <div class="dawn-copy">
+          <p class="eyebrow dawn-eyebrow reveal">
+            <span class="eyebrow-line" aria-hidden="true"></span>
+            <span>EPILOGUE · 天亮了</span>
+            <span class="eyebrow-line" aria-hidden="true"></span>
+          </p>
+          <h2 class="dawn-title reveal" id="dawnTitle">
+            烟花会落下，<br>但第一束光会<span class="dawn-warm">留下</span>。
+          </h2>
+          <p class="dawn-sub reveal" style="--reveal-delay:.1s">它穿过整片夜空，最后停在了这封信里。</p>
+        </div>
+        <a class="dawn-cue" href="#paper" aria-label="向下阅读这封信"><span></span></a>
+      </div>
+
+      <div class="paper" id="paper">
+        <div class="container paper-inner">
+
+          <div class="paper-intro">
+            <div class="chapter-tag dark reveal">
+              <span class="tag-no">05</span>
+              <span class="tag-line" aria-hidden="true"></span>
+              <span class="tag-text">EPILOGUE · 尾声</span>
+            </div>
+
+            <h2 class="paper-title reveal" id="letterTitle">
+              天亮了，<br>有些话想<span class="ink-accent">认真说给你听</span>。
+            </h2>
+
+            <p class="paper-lead reveal" style="--reveal-delay:.08s">
+              烟花只有一瞬，信可以留很久。<br>
+              这是 2027 写给你的第一封信，<br>
+              请亲手拆开它。
+            </p>
+
+            <div class="paper-note reveal" style="--reveal-delay:.14s">
+              <span class="pn-line" aria-hidden="true"></span>
+              <span>写于 2026 年的最后一夜</span>
+            </div>
+          </div>
+
+          <div class="letter-wrap reveal" style="--reveal-delay:.1s">
+            <div class="letter-sheet" id="letterSheet">
+              <span class="letter-corner lc-tl" aria-hidden="true"></span>
+              <span class="letter-corner lc-tr" aria-hidden="true"></span>
+              <span class="letter-corner lc-bl" aria-hidden="true"></span>
+              <span class="letter-corner lc-br" aria-hidden="true"></span>
+
+              <div class="letter-top">
+                <span>TO · <span id="letterTo">我最想一起跨年的人</span></span>
+                <span id="letterDate">2026.12.31</span>
+              </div>
+
+              <div class="letter-body" id="letterBody">
+                <p class="letter-greet" id="letterGreeting"></p>
+                <div id="letterParagraphs"></div>
+                <p class="letter-closing" id="letterClosing"></p>
+                <p class="letter-ps" id="letterPs"></p>
+                <div class="letter-sign">
+                  <span class="sign-small" id="letterSignSmall"></span>
+                  <span class="sign-name" id="letterSignName"></span>
+                </div>
+              </div>
+
+              <div class="seal-overlay" id="sealOverlay">
+                <button class="seal-btn" id="openLetter" type="button" aria-expanded="false" aria-controls="letterBody">
+                  <span class="seal" aria-hidden="true">
+                    <span class="seal-ring"></span>
+                    <svg class="icon seal-star"><use href="#i-spark"/></svg>
+                  </span>
+                  <span class="seal-text">轻触拆封</span>
+                  <span class="seal-hint">A LETTER FOR YOU</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="paper-footer">
+            <p class="pf-copy">2027 · 第一束光 <span>只给你一个人看</span></p>
+            <div class="pf-actions">
+              <a class="btn btn-ink" id="replayFireworks" href="#fireworks">
+                <svg class="icon" aria-hidden="true"><use href="#i-replay"/></svg>
+                <span>把烟花再看一遍</span>
+              </a>
+              <a class="pf-top" href="#cover">
+                <span>回到开头</span>
+                <svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 微光粒子层 -->
+  <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+
+  <!-- 照片大图弹层 -->
+  <dialog class="photo-dialog" id="photoDialog" aria-labelledby="pdTitle">
+    <button class="pd-close" id="pdClose" type="button" aria-label="关闭大图">
+      <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+    </button>
+    <div class="pd-grid">
+      <div class="pd-frame" id="pdFrame"></div>
+      <div class="pd-info">
+        <div class="pd-top"><span class="pd-no" id="pdNo">01</span><span class="pd-of" id="pdOf">/ 05</span></div>
+        <h3 class="pd-title" id="pdTitle">初见</h3>
+        <span class="pd-en" id="pdEn">FIRST SIGHT</span>
+        <p class="pd-text" id="pdText"></p>
+        <div class="pd-nav">
+          <button class="round-btn" id="pdPrev" type="button" aria-label="上一张回忆">
+            <svg class="icon" aria-hidden="true"><use href="#i-chev-l"/></svg>
+          </button>
+          <button class="round-btn" id="pdNext" type="button" aria-label="下一张回忆">
+            <svg class="icon" aria-hidden="true"><use href="#i-chev-r"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
